@@ -6,41 +6,47 @@
   <title>Meine Weihnachtsfilme</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root {
-      --bg: #f6f7f9;
-      --card: #ffffff;
-      --text: #1a1d21;
-      --muted: #656d76;
-      --border: #e1e4e8;
-      --accent: #b42318;
-      --green: #16a34a;
-      --amber: #d97706;
-      --red: #dc2626;
-      --gray: #9ca3af;
+      :root {
+      --bg: #12261e;
+      --card: #fffcf7;
+      --text: #1c1917;
+      --muted: #6b5e54;
+      --border: #e6dccf;
+      --accent: #a61c1c;
+      --gold: #c9963b;
+      --green: #167a3e;
+      --amber: #c97316;
+      --red: #b91c1c;
+      --gray: #8c8277;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      background: radial-gradient(circle at top, #1f3f32 0%, #10221a 60%, #0b1812 100%);
+      min-height: 100vh;
       color: var(--text);
     }
-    .wrap { max-width: 720px; margin: 0 auto; padding: 14px 14px 60px; }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 16px 14px 60px; }
     header {
       display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; margin-bottom: 12px;
+      gap: 8px; margin-bottom: 14px;
     }
-    h1 { font-size: 21px; margin: 0; display: flex; align-items: center; gap: 6px; }
+    h1 {
+      font-size: 22px; margin: 0; display: flex; align-items: center; gap: 6px;
+      color: #fff8eb; text-shadow: 0 1px 6px rgba(0,0,0,0.35);
+    }
+    h1 span { color: #e5c687 !important; }
     .icon-btns { display: flex; gap: 6px; }
     button {
-      font-size: 15px; border: 1px solid var(--border); background: var(--card);
+      font-size: 15px; border: 1px solid rgba(255,248,235,0.25); background: rgba(255,252,247,0.95);
       color: var(--text); border-radius: 10px; padding: 8px 12px; cursor: pointer;
     }
-    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--gold); font-weight: 600; }
     button.small { font-size: 13px; padding: 6px 10px; }
     input, select, textarea {
       font-size: 16px; border: 1px solid var(--border); border-radius: 10px;
-      padding: 9px 11px; background: #fff; color: var(--text);
+      padding: 9px 11px; background: var(--card); color: var(--text);
     }
     .search-row { display: flex; gap: 8px; margin-bottom: 10px; }
     .search-row input { flex: 1; }
@@ -49,29 +55,29 @@
       -webkit-overflow-scrolling: touch;
     }
     .chip {
-      white-space: nowrap; font-size: 13px; padding: 6px 11px; border-radius: 999px;
-      border: 1px solid var(--border); background: var(--card); cursor: pointer;
+      white-space: nowrap; font-size: 13px; padding: 6px 12px; border-radius: 999px;
+      border: 1px solid rgba(255,248,235,0.25); background: rgba(255,252,247,0.9); cursor: pointer;
     }
-    .chip.active { background: var(--text); color: #fff; border-color: var(--text); }
+    .chip.active { background: var(--accent); color: #fff; border-color: var(--gold); }
     .panel {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 14px; margin-bottom: 14px;
+      background: var(--card); border: 1px solid var(--gold); border-radius: 14px;
+      padding: 14px; margin-bottom: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.25);
     }
-    .panel h2 { font-size: 17px; margin: 0 0 10px; }
+    .panel h2 { font-size: 17px; margin: 0 0 10px; color: var(--accent); }
     .field { display: grid; gap: 4px; margin-bottom: 10px; }
     .field label { font-size: 13px; color: var(--muted); }
     .list { display: grid; gap: 10px; }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      overflow: hidden;
+      overflow: hidden; box-shadow: 0 4px 14px rgba(0,0,0,0.22);
     }
     .card-head {
       display: flex; align-items: center; gap: 12px; padding: 10px; cursor: pointer;
     }
     .poster {
       width: 48px; height: 72px; border-radius: 8px; object-fit: cover;
-      background: #eceff3; flex-shrink: 0; display: flex; align-items: center;
-      justify-content: center; font-size: 22px; color: var(--muted);
+      background: linear-gradient(135deg, #f3e7d3, #e4d2b7); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 22px;
     }
     .meta { flex: 1; min-width: 0; }
     .title-de { font-weight: 650; font-size: 16px; line-height: 1.25; }
@@ -89,14 +95,14 @@
     .b-Nie\ wieder { background: var(--red); }
     .b-Unbewertet { background: var(--gray); }
     .card-body {
-      border-top: 1px solid var(--border); padding: 12px; background: #fafbfc;
+      border-top: 1px solid var(--border); padding: 12px; background: #f7f1e6;
       display: grid; gap: 10px;
     }
     .detail-top { display: flex; gap: 12px; }
     .poster-lg {
       width: 90px; height: 135px; border-radius: 10px; object-fit: cover;
-      background: #eceff3; flex-shrink: 0; display: flex; align-items: center;
-      justify-content: center; font-size: 32px;
+      background: linear-gradient(135deg, #f3e7d3, #e4d2b7); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 32px;
     }
     .tag-grid { display: flex; flex-wrap: wrap; gap: 6px; }
     .tag-btn {
@@ -110,7 +116,8 @@
       border: 1px solid var(--border); border-radius: 10px; background: #fff; cursor: pointer;
     }
     .tmdb-item img { width: 34px; height: 51px; object-fit: cover; border-radius: 5px; }
-    .status { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+    .status { font-size: 13px; color: #f3e7c9; margin-bottom: 8px; }
+
   </style>
 </head>
 <body>
