@@ -252,7 +252,8 @@
     $('count').textContent = `(${movies.length})`;
     const q = $('query').value.trim().toLowerCase();
 
-    let visible = movies.filter((m) => {
+    
+        let visible = movies.filter((m) => {
       if (filterMood !== 'Alle' && m.mood !== filterMood) return false;
       if (filterTag && !(m.tags || []).includes(filterTag)) return false;
       if (!q) return true;
@@ -262,4 +263,284 @@
         (m.note || '').toLowerCase().includes(q)
       );
     });
+
+    if ($('sortBy').value === 'az') {
+      visible = [...visible].sort((a, b) =>
+        stripArticle(a.title_de).localeCompare(stripArticle(b.title_de), 'de')
+      );
+    }
+
+    const emptyBox = $('emptyCreate');
+    if (visible.length === 0 && q) {
+      emptyBox.hidden = false;
+      emptyBox.innerHTML = '';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'primary';
+      btn.textContent = `„${$('query').value.trim()}“ neu anlegen`;
+      btn.onclick = () => {
+        $('newTitleDe').value = $('query').value.trim();
+        $('addPanel').hidden = false;
+        $('newTitleDe').focus();
+      };
+      emptyBox.append(btn);
+    } else {
+      emptyBox.hidden = true;
+    }
+
+    const list = $('list');
+    list.innerHTML = '';
+
+    for (const m of visible) {
+      const card = document.createElement('div');
+      card.className = 'card';
+
+      const head = document.createElement('div');
+      head.className = 'card-head';
+      head.onclick = () => { openId = (openId === m.id ? null : m.id); render(); };
+
+      if (m.poster_url) {
+        const img = document.createElement('img');
+        img.className = 'poster';
+        img.src = m.poster_url;
+        img.alt = m.title_de;
+        head.append(img);
+      } else {
+        const ph = document.createElement('div');
+        ph.className = 'poster';
+        ph.textContent = '🎄';
+        head.append(ph);
+      }
+
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      const tDe = document.createElement('div');
+      tDe.className = 'title-de';
+      tDe.textContent = m.title_de + (m.year ? ` (${m.year})` : '');
+      meta.append(tDe);
+
+      if (m.title_original && m.title_original !== m.title_de) {
+        const tOrig = document.createElement('div');
+        tOrig.className = 'title-orig';
+        tOrig.textContent = m.title_original;
+        meta.append(tOrig);
+      }
+      if (m.note) {
+        const np = document.createElement('div');
+        np.className = 'note-preview';
+        np.textContent = m.note;
+        meta.append(np);
+      }
+
+      const badge = document.createElement('span');
+      badge.className = 'badge b-' + (m.mood || 'Unbewertet');
+      badge.textContent = m.mood || 'Unbewertet';
+
+      head.append(meta, badge);
+      card.append(head);
+
+      if (openId === m.id) {
+        card.append(buildDetail(m));
+      }
+      list.append(card);
+    }
+  }
+
+  function buildDetail(m) {
+    const body = document.createElement('div');
+    body.className = 'card-body';
+
+    const top = document.createElement('div');
+    top.className = 'detail-top';
+
+    if (m.poster_url) {
+      const img = document.createElement('img');
+      img.className = 'poster-lg';
+      img.src = m.poster_url;
+      top.append(img);
+    } else {
+      const ph = document.createElement('div');
+      ph.className = 'poster-lg';
+      ph.textContent = '🎄';
+      top.append(ph);
+    }
+
+    const fields = document.createElement('div');
+    fields.style.flex = '1';
+    fields.style.display = 'grid';
+    fields.style.gap = '6px';
+
+    const inDe = document.createElement('input');
+    inDe.value = m.title_de || '';
+    inDe.placeholder = 'Deutscher Titel';
+
+    const inOrig = document.createElement('input');
+    inOrig.value = m.title_original || '';
+    inOrig.placeholder = 'Originaltitel';
+
+    const selMood = document.createElement('select');
+    for (const label of ['Nochmal', 'War okay', 'Nie wieder', 'Unbewertet']) {
+      const opt = document.createElement('option');
+      opt.value = label;
+      opt.textContent = label;
+      opt.selected = m.mood === label;
+      selMood.append(opt);
+    }
+
+    fields.append(inDe, inOrig, selMood);
+    top.append(fields);
+    body.append(top);
+
+    const inNote = document.createElement('textarea');
+    inNote.rows = 2;
+    inNote.value = m.note || '';
+    inNote.placeholder = 'Kurze Erinnerung (z. B. Bäckerin erbt Gasthof, Schneechaos...)';
+    body.append(inNote);
+
+    const tagGrid = document.createElement('div');
+    tagGrid.className = 'tag-grid';
+    let currentTags = [...(m.tags || [])];
+    for (const t of TAGS) {
+      const tb = document.createElement('button');
+      tb.type = 'button';
+      tb.className = 'tag-btn' + (currentTags.includes(t) ? ' on' : '');
+      tb.textContent = t;
+      tb.onclick = () => {
+        if (currentTags.includes(t)) currentTags = currentTags.filter((x) => x !== t);
+        else currentTags.push(t);
+        tb.classList.toggle('on');
+      };
+      tagGrid.append(tb);
+    }
+    body.append(tagGrid);
+
+    const tmdbBox = document.createElement('div');
+    tmdbBox.className = 'tmdb-results';
+
+    const actions = document.createElement('div');
+    actions.style.display = 'flex';
+    actions.style.gap = '8px';
+    actions.style.flexWrap = 'wrap';
+
+    const btnSave = document.createElement('button');
+    btnSave.type = 'button';
+    btnSave.className = 'primary small';
+    btnSave.textContent = 'Änderungen speichern';
+    btnSave.onclick = async () => {
+      const patch = {
+        title_de: inDe.value.trim() || m.title_de,
+        title_original: inOrig.value.trim(),
+        mood: selMood.value,
+        note: inNote.value.trim(),
+        tags: currentTags
+      };
+      const { error } = await db.from('movies').update(patch).eq('id', m.id);
+      if (error) return alert('Fehler: ' + error.message);
+      Object.assign(m, patch);
+      render();
+    };
+
+    const btnTmdb = document.createElement('button');
+    btnTmdb.type = 'button';
+    btnTmdb.className = 'small';
+    btnTmdb.textContent = '🎬 Cover & Originaltitel suchen';
+    btnTmdb.onclick = () => searchTmdb(inDe.value.trim() || m.title_de, tmdbBox, async (hit) => {
+      const imgHost = 'https://' + 'image.tmdb.org/t/p/w300';
+      const patch = {
+        title_de: hit.title || inDe.value.trim(),
+        title_original: hit.original_title || '',
+        year: (hit.release_date || '').slice(0, 4),
+        poster_url: hit.poster_path ? (imgHost + hit.poster_path) : m.poster_url
+      };
+      const { error } = await db.from('movies').update(patch).eq('id', m.id);
+      if (error) return alert('Fehler: ' + error.message);
+      Object.assign(m, patch);
+      render();
+    });
+
+    const btnDel = document.createElement('button');
+    btnDel.type = 'button';
+    btnDel.className = 'small';
+    btnDel.style.color = 'var(--red)';
+    btnDel.textContent = 'Löschen';
+    btnDel.onclick = async () => {
+      if (!confirm(`„${m.title_de}“ wirklich löschen?`)) return;
+      const { error } = await db.from('movies').delete().eq('id', m.id);
+      if (error) return alert('Fehler: ' + error.message);
+      movies = movies.filter((x) => x.id !== m.id);
+      openId = null;
+      render();
+    };
+
+    actions.append(btnSave, btnTmdb, btnDel);
+    body.append(actions, tmdbBox);
+    return body;
+  }
+
+  async function searchTmdb(query, container, onPick) {
+    if (!cfg.tmdb) {
+      alert('Bitte zuerst unter ⚙️ deinen TMDB API-Schlüssel eintragen.');
+      return;
+    }
+    container.innerHTML = 'Suche auf TMDB...';
+    const apiHost = 'https://' + 'api.themoviedb.org/3/search/movie';
+    const url = `${apiHost}?api_key=${encodeURIComponent(cfg.tmdb.trim())}&language=de-DE&query=${encodeURIComponent(query)}`;
+    const res = await fetch(url);
+    const data = await res.json();
+    const hits = (data.results || []).slice(0, 4);
+    container.innerHTML = '';
+    if (hits.length === 0) {
+      container.innerHTML = 'Keine Treffer gefunden.';
+      return;
+    }
+    const thumbHost = 'https://' + 'image.tmdb.org/t/p/w92';
+    for (const h of hits) {
+      const item = document.createElement('div');
+      item.className = 'tmdb-item';
+      const img = document.createElement('img');
+      img.src = h.poster_path ? (thumbHost + h.poster_path) : '';
+      const info = document.createElement('div');
+      info.innerHTML = `<strong>${h.title}</strong> (${(h.release_date || '').slice(0, 4)})<br><small style="color:var(--muted)">Original: ${h.original_title}</small>`;
+      item.append(img, info);
+      item.onclick = () => onPick(h);
+      container.append(item);
+    }
+  }
+
+  $('btnSettings').onclick = () => {
+    $('cfgUrl').value = cfg.url || '';
+    $('cfgKey').value = cfg.key || '';
+    $('cfgTmdb').value = cfg.tmdb || '';
+    $('settingsPanel').hidden = !$('settingsPanel').hidden;
+  };
+
+  $('saveCfg').onclick = () => {
+    cfg = {
+      url: $('cfgUrl').value.trim(),
+      key: $('cfgKey').value.trim(),
+      tmdb: $('cfgTmdb').value.trim()
+    };
+    localStorage.setItem('wf_cfg', JSON.stringify(cfg));
+    $('settingsPanel').hidden = true;
+    if (initDb()) loadMovies();
+  };
+
+  $('btnImport').onclick = () => { $('importPanel').hidden = !$('importPanel').hidden; };
+  $('btnAdd').onclick = () => { $('addPanel').hidden = !$('addPanel').hidden; };
+
+  $('runImport').onclick = async () => {
+    if (!db) return alert('Bitte zuerst unter ⚙️ Supabase verbinden.');
+    const existing = new Set(movies.map((m) => (m.title_de || '').toLowerCase()));
+    const rows = [];
+    for (const raw of $('importText').value.split(/\r?\n/)) {
+      const title = raw.replace(/^\s*[-•*]\s*/, '').trim();
+      const key = title.toLowerCase();
+      if (!title || existing.has(key)) continue;
+      existing.add(key);
+      rows.push({ title_de: title, mood: 'Unbewertet' });
+    }
+    if (rows.length === 0) return alert('Keine neuen Titel gefunden.');
+    setStatus(`Importiere ${rows.length} Filme...`);
+    const { data, error } = await db.from('movies').insert(rows).select();
+
 
