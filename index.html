@@ -541,6 +541,8 @@
     }
     if (rows.length === 0) return alert('Keine neuen Titel gefunden.');
     setStatus(`Importiere ${rows.length} Filme...`);
+    const { data, error } = await db.from('movies').insert(rows).select();
+
         if (error) return alert('Import-Fehler: ' + error.message);
     movies = (data || new Array()).concat(movies);
     $('importText').value = '';
