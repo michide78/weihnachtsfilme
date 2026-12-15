@@ -541,6 +541,55 @@
     }
     if (rows.length === 0) return alert('Keine neuen Titel gefunden.');
     setStatus(`Importiere ${rows.length} Filme...`);
-    const { data, error } = await db.from('movies').insert(rows).select();
+        if (error) return alert('Import-Fehler: ' + error.message);
+    movies = (data || new Array()).concat(movies);
+    $('importText').value = '';
+    $('importPanel').hidden = true;
+    setStatus('');
+    render();
+  };
+
+  $('searchNewTmdb').onclick = () => {
+    const q = $('newTitleDe').value.trim();
+    if (!q) return;
+    searchTmdb(q, $('newTmdbResults'), async (hit) => {
+      if (!db) return alert('Bitte zuerst unter ⚙️ Supabase verbinden.');
+      const imgHost = 'https://' + 'image.tmdb.org/t/p/w300';
+      const row = {
+        title_de: hit.title || q,
+        title_original: hit.original_title || '',
+        year: (hit.release_date || '').slice(0, 4),
+        poster_url: hit.poster_path ? (imgHost + hit.poster_path) : '',
+        mood: 'Unbewertet'
+      };
+      const { data, error } = await db.from('movies').insert(new Array(row)).select();
+      if (error) return alert('Fehler: ' + error.message);
+      movies = (data || new Array()).concat(movies);
+      $('newTitleDe').value = '';
+      $('newTmdbResults').innerHTML = '';
+      $('addPanel').hidden = true;
+      render();
+    });
+  };
+
+  $('createMovie').onclick = async () => {
+    const title = $('newTitleDe').value.trim();
+    if (!title || !db) return;
+    const { data, error } = await db.from('movies').insert(new Array({ title_de: title, mood: 'Unbewertet' })).select();
+    if (error) return alert('Fehler: ' + error.message);
+    movies = (data || new Array()).concat(movies);
+    $('newTitleDe').value = '';
+    $('addPanel').hidden = true;
+    render();
+  };
+
+  $('query').oninput = render;
+  $('sortBy').onchange = render;
+
+  if (initDb()) loadMovies();
+</script>
+</body>
+</html>
+
 
 
