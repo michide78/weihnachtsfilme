@@ -117,6 +117,8 @@
     }
     .tmdb-item img { width: 34px; height: 51px; object-fit: cover; border-radius: 5px; }
     .status { font-size: 13px; color: #f3e7c9; margin-bottom: 8px; }
+    .card-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+    .mini-tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; color: #fff; }
 
   </style>
 </head>
@@ -188,12 +190,18 @@
 </div>
 
 <script>
-  const MOODS = ['Alle', 'Nochmal', 'War okay', 'Nie wieder', 'Unbewertet'];
-  const TAGS = [
-    'Royals', 'Tiere', 'Schneechaos', 'Kleinstadt', 'Bäckerei/Café',
-    'Hotel/Gasthof', 'Fake-Beziehung', 'Zeitschleife', 'Erbschaft/Laden',
-    'Klassiker', 'Kitsch pur', 'Komödie', 'Familie/Kinder', 'Animation'
-  ];
+    const MOODS = ['Alle', 'Nochmal', 'War okay', 'Nie wieder', 'Unbewertet', 'Ohne Cover'];
+  const TAG_COLORS = {
+    'Royals': '#7c3aed',
+    'Tiere': '#92400e',
+    'Schneechaos': '#0284c7',
+    'Kleinstadt': '#0369a1',
+    'Bäckerei/Café': '#b45309',
+    'Hotel/Gasthof': '#9a3412',
+    'Laden': '#0f766e'
+  };
+  const TAGS = Object.keys(TAG_COLORS);
+
 
   let cfg = JSON.parse(localStorage.getItem('wf_cfg') || '{}');
   let db = null;
@@ -249,6 +257,13 @@
       b.type = 'button';
       b.className = 'chip' + (filterTag === t ? ' active' : '');
       b.textContent = '#' + t;
+            const col = TAG_COLORS[t];
+      const isOn = filterTag === t;
+      b.style.background = isOn ? col : '#fffcf7';
+      b.style.color = isOn ? '#fff' : col;
+      b.style.borderColor = col;
+      b.style.fontWeight = '600';
+
       b.onclick = () => { filterTag = (filterTag === t ? '' : t); render(); };
       $('tagChips').append(b);
     }
@@ -261,7 +276,12 @@
 
     
         let visible = movies.filter((m) => {
-      if (filterMood !== 'Alle' && m.mood !== filterMood) return false;
+           if (filterMood === 'Ohne Cover') {
+        if (m.poster_url) return false;
+      } else if (filterMood !== 'Alle' && m.mood !== filterMood) {
+        return false;
+      }
+
       if (filterTag && !(m.tags || []).includes(filterTag)) return false;
       if (!q) return true;
       return (
@@ -338,6 +358,20 @@
         np.textContent = m.note;
         meta.append(np);
       }
+      const activeTags = (m.tags || new Array()).filter((t) => TAG_COLORS[t]);
+      if (activeTags.length > 0) {
+        const tagRow = document.createElement('div');
+        tagRow.className = 'card-tags';
+        for (const t of activeTags) {
+          const pill = document.createElement('span');
+          pill.className = 'mini-tag';
+          pill.textContent = t;
+          pill.style.background = TAG_COLORS[t];
+          tagRow.append(pill);
+        }
+        meta.append(tagRow);
+      }
+
 
       const badge = document.createElement('span');
       badge.className = 'badge b-' + (m.mood || 'Unbewertet');
@@ -407,18 +441,28 @@
     const tagGrid = document.createElement('div');
     tagGrid.className = 'tag-grid';
     let currentTags = [...(m.tags || [])];
-    for (const t of TAGS) {
+        for (const t of TAGS) {
+      const col = TAG_COLORS[t];
       const tb = document.createElement('button');
       tb.type = 'button';
-      tb.className = 'tag-btn' + (currentTags.includes(t) ? ' on' : '');
+      tb.className = 'tag-btn';
       tb.textContent = t;
+      tb.style.fontWeight = '600';
+      const paint = () => {
+        const on = currentTags.includes(t);
+        tb.style.background = on ? col : '#fff';
+        tb.style.color = on ? '#fff' : col;
+        tb.style.borderColor = col;
+      };
+      paint();
       tb.onclick = () => {
         if (currentTags.includes(t)) currentTags = currentTags.filter((x) => x !== t);
         else currentTags.push(t);
-        tb.classList.toggle('on');
+        paint();
       };
       tagGrid.append(tb);
     }
+
     body.append(tagGrid);
 
     const tmdbBox = document.createElement('div');
