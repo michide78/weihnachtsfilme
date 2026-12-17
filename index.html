@@ -511,19 +511,33 @@
     btnTmdb.type = 'button';
     btnTmdb.className = 'small';
     btnTmdb.textContent = '🎬 Cover & Originaltitel suchen';
-    btnTmdb.onclick = () => searchTmdb(inDe.value.trim() || m.title_de, tmdbBox, async (hit) => {
+        btnTmdb.onclick = () => searchTmdb(inDe.value.trim() || m.title_de, tmdbBox, async (hit) => {
       const imgHost = 'https://' + 'image.tmdb.org/t/p/w300';
+      const trailerUrl = await fetchTmdbTrailer(hit.id, hit.title || inDe.value.trim(), (hit.release_date || '').slice(0, 4));
       const patch = {
         title_de: hit.title || inDe.value.trim(),
         title_original: hit.original_title || '',
         year: (hit.release_date || '').slice(0, 4),
-        poster_url: hit.poster_path ? (imgHost + hit.poster_path) : m.poster_url
+        poster_url: hit.poster_path ? (imgHost + hit.poster_path) : m.poster_url,
+        trailer_url: trailerUrl
       };
       const { error } = await db.from('movies').update(patch).eq('id', m.id);
       if (error) return alert('Fehler: ' + error.message);
       Object.assign(m, patch);
       render();
     });
+
+    const btnTrailer = document.createElement('button');
+    btnTrailer.type = 'button';
+    btnTrailer.className = 'small';
+    btnTrailer.style.background = '#1c1917';
+    btnTrailer.style.color = '#fff';
+    btnTrailer.textContent = m.trailer_url ? '▶️ Trailer ansehen' : '▶️ Trailer auf YouTube';
+    btnTrailer.onclick = () => {
+      const ytSearch = 'https://' + 'https://youtube.com';
+      const fallback = ytSearch + encodeURIComponent((m.title_de || '') + ' ' + (m.year || '') + ' Trailer deutsch');
+      window.open(m.trailer_url || fallback, '_blank', 'noopener');
+    };
 
     const btnDel = document.createElement('button');
     btnDel.type = 'button';
@@ -539,10 +553,26 @@
       render();
     };
 
-    actions.append(btnSave, btnTmdb, btnDel);
+    actions.append(btnSave, btnTmdb, btnTrailer, btnDel);
     body.append(actions, tmdbBox);
     return body;
   }
+
+  async function fetchTmdbTrailer(movieId, title, year) {
+    const key = encodeURIComponent(cfg.tmdb.trim());
+    const apiBase = 'https://' + 'api.themoviedb.org/3/movie/';
+    const ytWatch = 'https://' + 'https://youtube.com';
+    const ytSearch = 'https://' + 'https://youtube.com';
+    for (const lang of ['de-DE', 'en-US']) {
+      const res = await fetch(`${apiBase}${movieId}/videos?api_key=${key}&language=${lang}`);
+      const data = await res.json();
+      const vids = data.results || new Array();
+      const hit = vids.find((v) => v.site === 'YouTube' && v.type === 'Trailer') || vids.find((v) => v.site === 'YouTube');
+      if (hit && hit.key) return `${ytWatch}${hit.key}`;
+    }
+    return ytSearch + encodeURIComponent(`${title} ${year} Trailer deutsch`);
+  }
+
 
   async function searchTmdb(query, container, onPick) {
     if (!cfg.tmdb) {
