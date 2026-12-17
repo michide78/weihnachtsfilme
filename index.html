@@ -533,13 +533,13 @@
     btnTrailer.style.background = '#1c1917';
     btnTrailer.style.color = '#fff';
     btnTrailer.textContent = m.trailer_url ? '▶️ Trailer ansehen' : '▶️ Trailer auf YouTube';
-    btnTrailer.onclick = () => {
-      const ytSearch = ['https://www', 'youtube', 'com/results?search_query='].join('.');
-
-
-      const fallback = ytSearch + encodeURIComponent((m.title_de || '') + ' ' + (m.year || '') + ' Trailer deutsch');
+        btnTrailer.onclick = () => {
+      const yt = ['https://www', 'youtube', 'com/results?search_query='].join('.');
+      const query = (m.title_de || '') + ' ' + (m.year || '') + ' Trailer deutsch';
+      const fallback = yt + encodeURIComponent(query);
       window.open(m.trailer_url || fallback, '_blank', 'noopener');
     };
+
 
     const btnDel = document.createElement('button');
     btnDel.type = 'button';
