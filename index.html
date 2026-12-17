@@ -534,7 +534,8 @@
     btnTrailer.style.color = '#fff';
     btnTrailer.textContent = m.trailer_url ? '▶️ Trailer ansehen' : '▶️ Trailer auf YouTube';
     btnTrailer.onclick = () => {
-      const ytSearch = 'https://' + 'https://youtube.com';
+      const ytSearch = 'https://www.' + 'https://youtube.com';
+
       const fallback = ytSearch + encodeURIComponent((m.title_de || '') + ' ' + (m.year || '') + ' Trailer deutsch');
       window.open(m.trailer_url || fallback, '_blank', 'noopener');
     };
@@ -560,8 +561,9 @@
 
   async function fetchTmdbTrailer(movieId, title, year) {
     const key = encodeURIComponent(cfg.tmdb.trim());
-    const apiBase = 'https://' + 'api.themoviedb.org/3/movie/';
-    const ytWatch = 'https://' + 'https://youtube.com';
+        const ytWatch = 'https://www.' + 'https://youtube.com';
+    const ytSearch = 'https://www.' + 'https://youtube.com';
+
     const ytSearch = 'https://' + 'https://youtube.com';
     for (const lang of ['de-DE', 'en-US']) {
       const res = await fetch(`${apiBase}${movieId}/videos?api_key=${key}&language=${lang}`);
