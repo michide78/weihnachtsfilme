@@ -560,13 +560,11 @@
     return body;
   }
 
-  async function fetchTmdbTrailer(movieId, title, year) {
+    async function fetchTmdbTrailer(movieId, title, year) {
     const key = encodeURIComponent(cfg.tmdb.trim());
+    const apiBase = ['https://api', 'themoviedb', 'org/3/movie/'].join('.');
     const ytWatch = ['https://www', 'youtube', 'com/watch?v='].join('.');
     const ytSearch = ['https://www', 'youtube', 'com/results?search_query='].join('.');
-
-
-    const ytSearch = 'https://' + 'https://youtube.com';
     for (const lang of ['de-DE', 'en-US']) {
       const res = await fetch(`${apiBase}${movieId}/videos?api_key=${key}&language=${lang}`);
       const data = await res.json();
@@ -576,6 +574,7 @@
     }
     return ytSearch + encodeURIComponent(`${title} ${year} Trailer deutsch`);
   }
+
 
 
   async function searchTmdb(query, container, onPick) {
