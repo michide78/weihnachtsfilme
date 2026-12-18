@@ -453,6 +453,16 @@
     inNote.value = m.note || '';
     inNote.placeholder = 'Kurze Erinnerung (z. B. Bäckerin erbt Gasthof, Schneechaos...)';
     body.append(inNote);
+        const inPoster = document.createElement('input');
+    inPoster.value = m.poster_url || '';
+    inPoster.placeholder = 'Cover-Bild-Link (optional selbst einfügen)';
+    body.append(inPoster);
+
+    const inTrailer = document.createElement('input');
+    inTrailer.value = m.trailer_url || '';
+    inTrailer.placeholder = 'YouTube-Trailer-Link (optional selbst einfügen)';
+    body.append(inTrailer);
+
 
     const tagGrid = document.createElement('div');
     tagGrid.className = 'tag-grid';
@@ -499,8 +509,11 @@
         title_original: inOrig.value.trim(),
         mood: selMood.value,
         note: inNote.value.trim(),
+        poster_url: inPoster.value.trim(),
+        trailer_url: inTrailer.value.trim(),
         tags: currentTags
       };
+
       const { error } = await db.from('movies').update(patch).eq('id', m.id);
       if (error) return alert('Fehler: ' + error.message);
       Object.assign(m, patch);
@@ -527,18 +540,16 @@
       render();
     });
 
-    const btnTrailer = document.createElement('button');
+        const btnTrailer = document.createElement('button');
     btnTrailer.type = 'button';
     btnTrailer.className = 'small';
     btnTrailer.style.background = '#1c1917';
     btnTrailer.style.color = '#fff';
-    btnTrailer.textContent = m.trailer_url ? '▶️ Trailer ansehen' : '▶️ Trailer auf YouTube';
-        btnTrailer.onclick = () => {
-      const yt = ['https://www', 'youtube', 'com/results?search_query='].join('.');
-      const query = (m.title_de || '') + ' ' + (m.year || '') + ' Trailer deutsch';
-      const fallback = yt + encodeURIComponent(query);
-      window.open(m.trailer_url || fallback, '_blank', 'noopener');
+    btnTrailer.textContent = '▶️ Trailer ansehen';
+    btnTrailer.onclick = () => {
+      window.location.href = m.trailer_url;
     };
+
 
 
     const btnDel = document.createElement('button');
@@ -555,25 +566,25 @@
       render();
     };
 
-    actions.append(btnSave, btnTmdb, btnTrailer, btnDel);
+       actions.append(btnSave, btnTmdb);
+    if (m.trailer_url) actions.append(btnTrailer);
+    actions.append(btnDel);
+
     body.append(actions, tmdbBox);
     return body;
   }
 
-    async function fetchTmdbTrailer(movieId, title, year) {
+  async function fetchTmdbTrailer(movieId) {
     const key = encodeURIComponent(cfg.tmdb.trim());
     const apiBase = ['https://api', 'themoviedb', 'org/3/movie/'].join('.');
     const ytWatch = ['https://www', 'youtube', 'com/watch?v='].join('.');
-    const ytSearch = ['https://www', 'youtube', 'com/results?search_query='].join('.');
-    for (const lang of ['de-DE', 'en-US']) {
-      const res = await fetch(`${apiBase}${movieId}/videos?api_key=${key}&language=${lang}`);
-      const data = await res.json();
-      const vids = data.results || new Array();
-      const hit = vids.find((v) => v.site === 'YouTube' && v.type === 'Trailer') || vids.find((v) => v.site === 'YouTube');
-      if (hit && hit.key) return `${ytWatch}${hit.key}`;
-    }
-    return ytSearch + encodeURIComponent(`${title} ${year} Trailer deutsch`);
+    const res = await fetch(`${apiBase}${movieId}/videos?api_key=${key}&language=de-DE`);
+    const data = await res.json();
+    const vids = data.results || new Array();
+    const hit = vids.find((v) => v.site === 'YouTube' && v.type === 'Trailer') || vids.find((v) => v.site === 'YouTube');
+    return (hit && hit.key) ? `${ytWatch}${hit.key}` : '';
   }
+
 
 
 
