@@ -95,10 +95,11 @@
       font-size: 12px; font-weight: 600; padding: 4px 9px; border-radius: 999px;
       color: #fff; flex-shrink: 0;
     }
-    .b-Nochmal { background: var(--green); }
-    .b-War\ okay { background: var(--amber); }
-    .b-Nie\ wieder { background: var(--red); }
+    .b-Immer.wieder { background: var(--green); }
+    .b-Nochmal { background: var(--amber); }
+    .b-Nie.wieder { background: #a8a29e; }
     .b-Unbewertet { background: var(--gray); }
+
     .card-body {
       border-top: 1px solid var(--border); padding: 12px; background: #f7f1e6;
       display: grid; gap: 10px;
@@ -195,7 +196,8 @@
 </div>
 
 <script>
-    const MOODS = ['Alle', 'Nochmal', 'War okay', 'Nie wieder', 'Unbewertet', 'Ohne Cover'];
+  const MOODS = ['Alle', 'Immer wieder', 'Nochmal', 'Nie wieder', 'Unbewertet', 'Ohne Cover'];
+
     const TAG_COLORS = {
     'Royals & Königshäuser': '#7c3aed',
     'Santa & Elfen': '#b91c1c',
@@ -436,7 +438,8 @@
     inOrig.placeholder = 'Originaltitel';
 
     const selMood = document.createElement('select');
-    for (const label of ['Nochmal', 'War okay', 'Nie wieder', 'Unbewertet']) {
+    for (const label of ['Immer wieder', 'Nochmal', 'Nie wieder', 'Unbewertet']) {
+
       const opt = document.createElement('option');
       opt.value = label;
       opt.textContent = label;
