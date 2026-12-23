@@ -394,8 +394,12 @@
       const badge = document.createElement('span');
       badge.className = 'badge b-' + (m.mood || 'Unbewertet');
       badge.textContent = m.mood || 'Unbewertet';
+              const trIcon = document.createElement('span');
+        if (m.trailer_url) { trIcon.textContent = '🎬'; trIcon.title = 'Trailer vorhanden'; trIcon.style.fontSize = '15px'; }
 
-      head.append(meta, badge);
+
+            head.append(meta, trIcon, badge);
+
       card.append(head);
 
       if (openId === m.id) {
