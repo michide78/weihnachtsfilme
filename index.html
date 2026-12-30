@@ -406,8 +406,22 @@
         card.append(buildDetail(m));
       }
       list.append(card);
+            if (m.id === scrollTargetId) { scrollTargetId = null; setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80); }
+
     }
   }
+    let scrollTargetId = null;
+  if (!document.getElementById('btnTop')) {
+    const bTop = document.createElement('button');
+    bTop.id = 'btnTop';
+    bTop.textContent = '⬆️';
+    bTop.style.cssText = 'position:fixed;right:18px;bottom:22px;z-index:99;width:46px;height:46px;border-radius:50%;border:none;background:#b91c1c;color:#fff;font-size:20px;box-shadow:0 4px 12px rgba(0,0,0,0.35);display:none;cursor:pointer;';
+    bTop.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.body.appendChild(bTop);
+    window.addEventListener('scroll', () => { bTop.style.display = window.scrollY > 300 ? 'block' : 'none'; });
+  }
+
+
 
   function buildDetail(m) {
     const body = document.createElement('div');
@@ -544,6 +558,8 @@
       const { error } = await db.from('movies').update(patch).eq('id', m.id);
       if (error) return alert('Fehler: ' + error.message);
       Object.assign(m, patch);
+                openId = m.id; scrollTargetId = m.id;
+
       render();
     });
 
@@ -685,6 +701,8 @@
       const { data, error } = await db.from('movies').insert(new Array(row)).select();
       if (error) return alert('Fehler: ' + error.message);
       movies = (data || new Array()).concat(movies);
+            if (data && data[0]) { openId = data[0].id; scrollTargetId = data[0].id; }
+
       $('newTitleDe').value = '';
       $('newTmdbResults').innerHTML = '';
       $('addPanel').hidden = true;
@@ -698,6 +716,8 @@
     const { data, error } = await db.from('movies').insert(new Array({ title_de: title, mood: 'Unbewertet' })).select();
     if (error) return alert('Fehler: ' + error.message);
     movies = (data || new Array()).concat(movies);
+        if (data && data[0]) { openId = data[0].id; scrollTargetId = data[0].id; }
+
     $('newTitleDe').value = '';
     $('addPanel').hidden = true;
     render();
