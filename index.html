@@ -286,6 +286,7 @@
       $('tagChips').append(b);
     }
   }
+  let scrollTargetId = null;
 
   function render() {
     renderChips();
@@ -410,7 +411,7 @@
 
     }
   }
-    let scrollTargetId = null;
+
   if (!document.getElementById('btnTop')) {
     const bTop = document.createElement('button');
     bTop.id = 'btnTop';
