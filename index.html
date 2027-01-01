@@ -397,9 +397,12 @@
       badge.textContent = m.mood || 'Unbewertet';
               const trIcon = document.createElement('span');
         if (m.trailer_url) { trIcon.textContent = '🎬'; trIcon.title = 'Trailer vorhanden'; trIcon.style.fontSize = '15px'; }
+      const mvIcon = document.createElement('span');
+      if (m.movie_url) { mvIcon.innerHTML = '<img src="IMG_3133.jpeg" style="width:18px;height:18px;border-radius:4px;object-fit:cover;vertical-align:middle;">'; mvIcon.title = 'Film-Link vorhanden'; mvIcon.style.marginLeft = '4px'; }
 
 
-            head.append(meta, trIcon, badge);
+      head.append(meta, trIcon, mvIcon, badge);
+
 
       card.append(head);
 
@@ -457,7 +460,8 @@
     inOrig.placeholder = 'Originaltitel';
 
     const selMood = document.createElement('select');
-    for (const label of ['Immer wieder', 'Nochmal', 'Nie wieder', 'Unbewertet']) {
+    for (const label of ['Immer wieder', 'Nochmal', 'War okay', 'Nie wieder', 'Unbewertet']) {
+
 
       const opt = document.createElement('option');
       opt.value = label;
@@ -484,6 +488,10 @@
     inTrailer.value = m.trailer_url || '';
     inTrailer.placeholder = 'YouTube-Trailer-Link (optional selbst einfügen)';
     body.append(inTrailer);
+    const inMovie = document.createElement('input');
+    inMovie.value = m.movie_url || '';
+    inMovie.placeholder = 'Link zum Film / Stream (optional selbst einfügen)';
+    body.append(inMovie);
 
 
     const tagGrid = document.createElement('div');
@@ -533,6 +541,8 @@
         note: inNote.value.trim(),
         poster_url: inPoster.value.trim(),
         trailer_url: inTrailer.value.trim(),
+                movie_url: inMovie.value.trim(),
+
         tags: currentTags
       };
 
@@ -590,9 +600,22 @@
       render();
     };
 
-       actions.append(btnSave, btnTmdb);
+           const btnMovie = document.createElement('button');
+    btnMovie.type = 'button';
+    btnMovie.className = 'small';
+    btnMovie.style.background = '#15803d';
+    btnMovie.style.color = '#fff';
+    btnMovie.style.display = 'inline-flex';
+    btnMovie.style.alignItems = 'center';
+    btnMovie.style.gap = '6px';
+    btnMovie.innerHTML = '<img src="IMG_3133.jpeg" style="width:18px;height:18px;border-radius:4px;object-fit:cover;"> Film ansehen';
+    btnMovie.onclick = () => { window.location.href = m.movie_url; };
+
+    actions.append(btnSave, btnTmdb);
     if (m.trailer_url) actions.append(btnTrailer);
+    if (m.movie_url) actions.append(btnMovie);
     actions.append(btnDel);
+
 
     body.append(actions, tmdbBox);
     return body;
